@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { readSheet } from 'read-excel-file/browser'
 import { Link } from 'react-router-dom'
 import { Card, Field, Page, Stat, Status } from '../components/ui'
 import { friendlyError, loadPartners, loadProducts, Product, q, supabase, useLoad } from '../lib/db'
 import { fmtNum, fmtWon, pad } from '../lib/format'
+import { readTable, toNum } from '../lib/sheet'
 
 /** 엑셀에서 읽은 주문 한 줄 */
 interface Order {
@@ -37,43 +37,9 @@ function toDate(v: unknown): string {
   const m = String(v ?? '').match(/(\d{4})[.\-/년\s]+(\d{1,2})[.\-/월\s]+(\d{1,2})/)
   return m ? `${m[1]}-${pad(+m[2])}-${pad(+m[3])}` : ''
 }
-const toNum = (v: unknown) => Number(String(v ?? '').replace(/[^\d.-]/g, '')) || 0
-
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = [], cell = '', quoted = false
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++ }
-      else if (c === '"') quoted = false
-      else cell += c
-    } else if (c === '"') quoted = true
-    else if (c === ',') { row.push(cell); cell = '' }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++
-      row.push(cell); rows.push(row); row = []; cell = ''
-    } else cell += c
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row) }
-  return rows
-}
 
 async function readOrders(file: File): Promise<{ orders: Order[]; skipped: number }> {
-  let rows: unknown[][]
-  if (/\.csv$/i.test(file.name)) {
-    const buf = await file.arrayBuffer()
-    let text = new TextDecoder('utf-8').decode(buf)
-    if (text.includes('�')) text = new TextDecoder('euc-kr').decode(buf) // 엑셀에서 저장한 CSV
-    rows = parseCsv(text.replace(/^﻿/, ''))
-  } else {
-    try {
-      rows = await readSheet(file)
-    } catch (e) {
-      throw new Error('엑셀을 열 수 없어요. 스마트스토어 엑셀은 비밀번호가 걸려 있을 수 있어요 → 엑셀에서 열고 "다른 이름으로 저장"(비밀번호 없이, .xlsx 또는 CSV)한 파일을 올려주세요.'
-        + ` (자세한 오류: ${(e as Error).message})`)
-    }
-  }
+  const rows = await readTable(file, '스마트스토어 엑셀은 비밀번호가 걸려 있을 수 있어요 → 엑셀에서 열고 "다른 이름으로 저장"(비밀번호 없이, .xlsx 또는 CSV)한 파일을 올려주세요. ')
   const h = rows.findIndex((r) => r.some((c) => String(c ?? '').trim() === '상품주문번호'))
   if (h < 0) throw new Error('"상품주문번호" 열을 찾지 못했어요. 스마트스토어센터 → 판매관리 → 주문조회(또는 발주/발송관리)에서 받은 엑셀인지 확인해 주세요.')
   const header = rows[h].map((c) => String(c ?? '').trim())

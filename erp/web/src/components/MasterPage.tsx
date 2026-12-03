@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { friendlyError, q, supabase, useLoad } from '../lib/db'
 import { downloadCsv, fmtWon } from '../lib/format'
+import { ImportModal } from './ImportModal'
 import { Field, Modal, Page, Status } from './ui'
 
 export interface FieldDef {
@@ -13,6 +14,8 @@ export interface FieldDef {
   money?: boolean
   defaultValue?: unknown
   placeholder?: string
+  aliases?: string[] // 엑셀 올리기: 예전 프로그램 엑셀의 비슷한 칸 이름
+  synonyms?: Record<string, string> // 엑셀 올리기(선택 칸): 이 글자가 들어 있으면 → 이 값
 }
 
 type Row = Record<string, unknown> & { id?: number }
@@ -20,8 +23,9 @@ type Row = Record<string, unknown> & { id?: number }
 /**
  * 상품·거래처처럼 "목록 + 등록/수정 창"으로 된 화면을 한 번에 만들어주는 틀.
  */
-export function MasterPage({ title, table, fields, searchKeys, help }: {
+export function MasterPage({ title, table, fields, searchKeys, help, codePrefix }: {
   title: string
+  codePrefix: string
   table: string
   fields: FieldDef[]
   searchKeys: string[]
@@ -33,6 +37,7 @@ export function MasterPage({ title, table, fields, searchKeys, help }: {
   const [editing, setEditing] = useState<Row | null>(null)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
 
   const rows = useMemo(() => {
     const s = search.trim().toLowerCase()
@@ -111,6 +116,7 @@ export function MasterPage({ title, table, fields, searchKeys, help }: {
       actions={
         <>
           <button className="ghost" onClick={() => downloadCsv(`${title}.csv`, fields.map((f) => f.label), (data ?? []).map((r) => fields.map((f) => cell(r, f))))}>엑셀 받기</button>
+          <button className="ghost" onClick={() => setImporting(true)}>엑셀 올리기</button>
           <button className="primary" onClick={openNew}>+ 새로 등록</button>
         </>
       }
@@ -133,7 +139,7 @@ export function MasterPage({ title, table, fields, searchKeys, help }: {
                 {listFields.map((f) => <td key={f.key} className={f.money || f.type === 'number' ? 'num' : ''}>{cell(r, f)}</td>)}
               </tr>
             ))}
-            {!loading && rows.length === 0 && <tr><td colSpan={listFields.length} className="empty">아직 등록된 것이 없습니다. 오른쪽 위 "새로 등록"을 누르세요.</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={listFields.length} className="empty">아직 등록된 것이 없습니다. 오른쪽 위 "새로 등록" 또는 "엑셀 올리기"를 누르세요.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -167,6 +173,10 @@ export function MasterPage({ title, table, fields, searchKeys, help }: {
             <button className="primary" disabled={saving} onClick={save}>{saving ? '저장 중…' : '저장'}</button>
           </div>
         </Modal>
+      )}
+      {importing && (
+        <ImportModal title={title} table={table} fields={fields} existing={data ?? []} codePrefix={codePrefix}
+          onClose={() => setImporting(false)} onDone={reload} />
       )}
     </Page>
   )
