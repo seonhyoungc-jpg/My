@@ -9,7 +9,7 @@ function safeDecode(s: string) {
   try { return decodeURIComponent(s) } catch { return s }
 }
 
-/** 지금 화면의 제목 (예: "전표 입력") — 바로가기 이름 기본값 */
+/** 지금 화면의 제목 (예: "매출·매입 입력") — 바로가기 이름 기본값 */
 function currentTitle(search: string) {
   const h1 = document.querySelector('.page-head h1')?.textContent?.trim() ?? '바로가기'
   const kind = new URLSearchParams(search).get('kind')
@@ -105,7 +105,7 @@ function ManageModal({ list, menu, onClose, onChanged, onAdd, onRemove }: {
   const addable = menu.filter(([path]) => !list.some((s) => s.path === path))
   // 자주 쓰는 입력 화면은 종류별로도 넣을 수 있게
   const extra: [string, string][] = [['/trades/new?kind=매출', '매출 입력'], ['/trades/new?kind=매입', '매입 입력']]
-    .filter(([p]) => !list.some((s) => s.path === p)) as [string, string][]
+    .filter(([p]) => !list.some((s) => s.path === p) && !menu.some(([m]) => m === p)) as [string, string][]
 
   return (
     <Modal title="바로가기 관리" onClose={onClose}>

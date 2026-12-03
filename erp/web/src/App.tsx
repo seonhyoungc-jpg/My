@@ -1,31 +1,55 @@
 import type { Session } from '@supabase/supabase-js'
 import { FormEvent, useEffect, useState } from 'react'
-import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { RequestButton } from './components/RequestButton'
 import { ShortcutBar } from './components/Shortcuts'
 import { LOCAL_DEV, supabase } from './lib/db'
 import { GroupBuysPage } from './pages/GroupBuys'
 import { CompanyPage, PartnersPage, ProductsPage } from './pages/Masters'
 import { BalancesPage, LedgerPage, PaymentsPage } from './pages/Money'
-import { DashboardPage, InvoicesPage, StatsPage } from './pages/Reports'
+import { DashboardPage } from './pages/Dashboard'
+import { InvoicesPage, StatsPage } from './pages/Reports'
 import { SmartstorePage } from './pages/Smartstore'
 import { StockPage, TracePage } from './pages/Stock'
 import { TradeFormPage } from './pages/TradeForm'
 import { TradeListPage, TradePrintPage } from './pages/Trades'
 
-const MENU: { group: string; items: [string, string][] }[] = [
-  { group: '', items: [['/', '🏠 홈']] },
-  { group: '매입 · 매출', items: [['/trades/new', '✏️ 전표 입력'], ['/trades', '📋 전표 목록'], ['/payments', '💰 수금 · 지급']] },
-  { group: '판매 채널', items: [['/smartstore', '🛒 스마트스토어 주문'], ['/groupbuys', '👥 공구']] },
-  { group: '재고', items: [['/stock', '📦 재고'], ['/trace', '🏷️ 이력번호']] },
-  { group: '돈 관리', items: [['/balances', '📒 미수금 · 미지급'], ['/ledger', '📖 거래처 원장'], ['/invoices', '🧾 계산서']] },
-  { group: '분석', items: [['/stats', '📊 경영통계']] },
-  { group: '기초', items: [['/products', '🥩 상품'], ['/partners', '🤝 거래처'], ['/company', '🏢 회사 정보']] },
+/** 위쪽 메뉴: 매일 쓰는 것만. 가끔 쓰는 것은 "더보기"에 */
+const MAIN: [string, string][] = [
+  ['/', '홈'],
+  ['/trades/new?kind=매출', '매출 입력'],
+  ['/trades/new?kind=매입', '매입 입력'],
+  ['/trades', '거래 내역'],
+  ['/balances', '미수금'],
+  ['/stock', '재고'],
+  ['/products', '상품'],
+  ['/partners', '거래처'],
+  ['/stats', '통계'],
 ]
+const MORE: [string, string][] = [
+  ['/payments', '입금 · 출금 기록'],
+  ['/smartstore', '스마트스토어 주문'],
+  ['/groupbuys', '공구'],
+  ['/trace', '이력번호'],
+  ['/ledger', '거래처별 장부'],
+  ['/invoices', '세금계산서'],
+  ['/company', '회사 정보'],
+]
+
+/** 지금 화면이 이 메뉴인가? (?kind=매출 같은 것까지 비교) */
+function isOn(to: string, path: string, search: string) {
+  const [p, qs] = to.split('?')
+  if (qs) return path === p && decodeURIComponent(search).includes(qs)
+  if (p === '/' || p === '/trades') return path === p
+  return path === p || path.startsWith(p + '/')
+}
 
 function Shell({ email }: { email: string | null }) {
   const loc = useLocation()
   const [open, setOpen] = useState(false)
-  useEffect(() => setOpen(false), [loc.pathname])
+  const [more, setMore] = useState(false)
+  useEffect(() => { setOpen(false); setMore(false) }, [loc.pathname, loc.search])
+  const on = (to: string) => isOn(to, loc.pathname, loc.search)
 
   if (loc.pathname.startsWith('/print/')) {
     return <Routes><Route path="/print/trade/:id" element={<TradePrintPage />} /></Routes>
@@ -33,27 +57,36 @@ function Shell({ email }: { email: string | null }) {
   return (
     <div className="shell">
       <header className="topbar">
-        <button className="ghost menu-btn" onClick={() => setOpen(!open)} aria-label="메뉴">☰</button>
-        <strong>유통관리시스템</strong>
+        <button className="menu-btn" onClick={() => setOpen(!open)} aria-label="메뉴">☰</button>
+        <Link to="/" className="logo">🐑 고메365 <span>유통관리</span></Link>
+        <nav className="topnav">
+          {MAIN.map(([to, label]) => <Link key={to} to={to} className={on(to) ? 'on' : ''}>{label}</Link>)}
+          <div className="more-wrap">
+            <button className={`more-btn ${MORE.some(([t]) => on(t)) ? 'on' : ''}`} onClick={() => setMore(!more)}>더보기 ▾</button>
+            {more && (
+              <div className="more-menu" onMouseLeave={() => setMore(false)}>
+                {MORE.map(([to, label]) => <Link key={to} to={to} className={on(to) ? 'on' : ''}>{label}</Link>)}
+              </div>
+            )}
+          </div>
+        </nav>
         <span className="spacer" />
         {LOCAL_DEV ? <span className="badge warn">테스트 모드</span> : (
-          <><span className="muted small hide-sm">{email}</span><button className="ghost small" onClick={() => supabase.auth.signOut()}>로그아웃</button></>
+          <><span className="muted small hide-sm email">{email}</span><button className="logout" onClick={() => supabase.auth.signOut()}>로그아웃</button></>
         )}
       </header>
-      <nav className={`side ${open ? 'open' : ''}`}>
-        {MENU.map((g) => (
-          <div key={g.group} className="nav-group">
-            {g.group && <div className="nav-title">{g.group}</div>}
-            {g.items.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/trades'}>{label}</NavLink>)}
-          </div>
-        ))}
+      {open && <div className="drawer-bg" onClick={() => setOpen(false)} />}
+      <nav className={`drawer ${open ? 'open' : ''}`}>
+        {MAIN.map(([to, label]) => <Link key={to} to={to} className={on(to) ? 'on' : ''}>{label}</Link>)}
+        <div className="drawer-title">더보기</div>
+        {MORE.map(([to, label]) => <Link key={to} to={to} className={on(to) ? 'on' : ''}>{label}</Link>)}
       </nav>
       <main>
-        <ShortcutBar menu={MENU.flatMap((g) => g.items)} />
+        <ShortcutBar menu={[...MAIN, ...MORE]} />
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/trades" element={<TradeListPage />} />
-          <Route path="/trades/new" element={<TradeFormPage key="new" />} />
+          <Route path="/trades/new" element={<TradeFormPage key={loc.search} />} />
           <Route path="/trades/:id" element={<TradeFormPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/smartstore" element={<SmartstorePage />} />
@@ -71,6 +104,7 @@ function Shell({ email }: { email: string | null }) {
           <Route path="*" element={<div className="pad">없는 화면입니다.</div>} />
         </Routes>
       </main>
+      <RequestButton />
     </div>
   )
 }
@@ -90,7 +124,7 @@ function Login() {
   return (
     <div className="login">
       <form className="card" onSubmit={submit}>
-        <h1>유통관리시스템</h1>
+        <h1>🐑 고메365 유통관리</h1>
         <label className="field"><span>이메일</span><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
         <label className="field"><span>비밀번호</span><input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
         {err && <div className="alert bad">{err}</div>}

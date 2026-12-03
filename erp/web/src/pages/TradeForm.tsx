@@ -14,7 +14,7 @@ interface Line {
   qty: string
   unit_price: string
   memo: string
-  ext_ref?: string | null // 스마트스토어 상품주문번호 (가져온 전표)
+  ext_ref?: string | null // 스마트스토어 상품주문번호 (가져온 거래)
 }
 const blankLine = (): Line => ({ productText: '', product_id: null, trace_no: '', box_qty: '', qty: '', unit_price: '', memo: '' })
 const CHANNELS = ['도매', '스마트스토어', '공구', '기타'] as const
@@ -50,7 +50,7 @@ export function TradeFormPage() {
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
-  // 수정 모드: 기존 전표 불러오기
+  // 수정 모드: 기존 거래 불러오기
   useEffect(() => {
     if (!editId || !master.data) return
     ;(async () => {
@@ -149,7 +149,7 @@ export function TradeFormPage() {
   }
 
   async function remove() {
-    if (!editId || !confirm(`전표 ${tradeNo}를 삭제할까요? 재고와 잔액이 되돌아갑니다.`)) return
+    if (!editId || !confirm(`거래 ${tradeNo}를 삭제할까요? 재고와 잔액이 되돌아갑니다.`)) return
     try {
       await q(supabase.from('trades').delete().eq('id', editId))
       nav('/trades')
@@ -159,7 +159,7 @@ export function TradeFormPage() {
   const selectedPartner = master.data?.partners.find((p) => p.id === partnerId)
 
   return (
-    <Page title={editId ? `전표 수정 ${tradeNo ?? ''}` : '전표 입력'}>
+    <Page title={editId ? `거래 수정 ${tradeNo ?? ''}` : '매출·매입 입력'}>
       <Status loading={master.loading} error={master.error} />
       <Card>
         <div className="kind-tabs">
@@ -260,7 +260,7 @@ export function TradeFormPage() {
         <div className="grand">합계 <strong>{fmtWon(totals.supply + totals.vat)}</strong> 원</div>
         {err && <div className="alert bad">⚠ {err}</div>}
         <div className="modal-actions">
-          {editId && <button className="danger" onClick={remove}>전표 삭제</button>}
+          {editId && <button className="danger" onClick={remove}>거래 삭제</button>}
           <span className="spacer" />
           <button className="ghost" onClick={() => nav('/trades')}>목록</button>
           <button disabled={saving} onClick={() => save(false)}>{editId ? '수정 저장' : '저장 후 계속 입력'}</button>

@@ -183,7 +183,7 @@ export function SmartstorePage() {
         } }))
         made++
       }
-      setResult(`${fresh.length}건의 주문을 날짜별 전표 ${made}장으로 만들었어요.`)
+      setResult(`${fresh.length}건의 주문을 날짜별 거래 ${made}건으로 만들었어요.`)
       setOrders(null)
     } catch (e) {
       setErr(`${made}장까지 만들고 멈췄어요: ${friendlyError(e)} — 파일을 다시 올리면 이미 들어간 주문은 건너뛰어요.`)
@@ -196,7 +196,7 @@ export function SmartstorePage() {
     <Page title="스마트스토어 주문 가져오기">
       <p className="help">
         <b>스마트스토어센터 → 판매관리 → 주문통합검색(또는 발주/발송관리) → 엑셀 다운로드</b>로 받은 파일을 올리면
-        주문이 <b>날짜별 매출 전표</b>로 들어가고 재고가 빠져요. 같은 주문(상품주문번호)은 두 번 들어가지 않으니 겹쳐서 올려도 괜찮아요.
+        주문이 <b>날짜별 매출 거래</b>로 들어가고 재고가 빠져요. 같은 주문(상품주문번호)은 두 번 들어가지 않으니 겹쳐서 올려도 괜찮아요.
         취소·반품 주문은 빼고 가져와요.
       </p>
       <Status loading={master.loading} error={master.error} />
@@ -295,7 +295,7 @@ export function SmartstorePage() {
         </>
       )}
 
-      {result && <div className="alert good">✅ {result} <Link to="/trades">전표 목록 보기 →</Link></div>}
+      {result && <div className="alert good">✅ {result} <Link to="/trades">거래 내역 보기 →</Link></div>}
       {!orders && !result && err && <div className="alert bad">⚠ {err}</div>}
     </Page>
   )
