@@ -200,3 +200,12 @@ h2.sub { margin: 14px 0 8px; font-size: .95rem; }
 @media screen and (max-width: 820px) {
   .a4 { transform-origin: top left; zoom: .5; }
 }
+
+/* 엑셀 올리기 */
+.badge.good { background: var(--sale-soft); color: var(--sale); }
+ol.steps { padding-left: 1.2rem; line-height: 1.9; margin: 0 0 12px; }
+.file-pick input { width: 100%; padding: 14px; border: 2px dashed var(--line, #ccd); border-radius: 10px; background: var(--bg); }
+details.guide { margin-top: 12px; }
+details.guide summary { cursor: pointer; color: var(--muted, #667); }
+details.guide td { padding: 4px 8px; vertical-align: top; }
+.modal:has(.import-wide) { width: min(1100px, 96vw); max-width: none; }

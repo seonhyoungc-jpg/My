@@ -29,8 +29,10 @@ export function downloadCsv(filename: string, header: string[], rows: (string | 
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = filename
+  document.body.appendChild(a)
   a.click()
-  URL.revokeObjectURL(a.href)
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 
 /** 금액을 한글로 (거래명세서용): 1,234,000 → 일백이십삼만사천 */
