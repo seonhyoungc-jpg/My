@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { FormEvent, useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { ShortcutBar } from './components/Shortcuts'
 import { LOCAL_DEV, supabase } from './lib/db'
 import { CompanyPage, PartnersPage, ProductsPage } from './pages/Masters'
 import { BalancesPage, LedgerPage, PaymentsPage } from './pages/Money'
@@ -45,6 +46,7 @@ function Shell({ email }: { email: string | null }) {
         ))}
       </nav>
       <main>
+        <ShortcutBar menu={MENU.flatMap((g) => g.items)} />
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/trades" element={<TradeListPage />} />

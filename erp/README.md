@@ -18,6 +18,7 @@
 | 📖 거래처 원장 | 날짜별 거래·입금과 잔액 흐름 | 거래처 원장 출력 |
 | 🧾 계산서 | 월합계 세금계산서(과세)·계산서(면세) 금액 집계, 발행 여부 관리 | 계산서 메뉴 |
 | 📊 경영통계 | 월별·상품별·거래처별·축종별 매출·원가·이익 | 경영통계 |
+| ★ 바로가기 | 화면 위 줄. **★추가** = 지금 화면 넣기, **★삭제** = 지금 화면 빼기, **★관리** = 이름·순서 바꾸기, 메뉴에서 골라 넣기. PC·휴대폰에 똑같이 보이고 사람마다 따로 | ★관리 ★추가 ★삭제 |
 | 🥩🤝🏢 기초 | 상품, 거래처, 회사 정보 | 기초작업 |
 
 ## 아직 안 되는 것 (다음 단계)
@@ -32,6 +33,7 @@
 ```
 erp/
 ├── supabase/migrations/0001_schema.sql   데이터베이스 구조 (장부·자동 계산 규칙)
+├── supabase/migrations/0002_shortcuts.sql 바로가기(★관리 ★추가 ★삭제)
 ├── supabase/seed.sql                     테스트용 샘플 데이터
 ├── dev/local.sh                          이 컴퓨터에서 테스트용 DB 띄우기 (도커 필요)
 └── web/                                  화면 (React)
@@ -40,7 +42,7 @@ erp/
 ## 실제로 쓰기까지 (처음 한 번)
 
 1. **Supabase 프로젝트 준비** — supabase.com 에 있는 프로젝트를 켜고(일시정지 해제),
-   `supabase/migrations/0001_schema.sql` 내용을 SQL Editor 에 붙여넣어 실행
+   `supabase/migrations/` 폴더의 파일을 **번호 순서대로**(0001 → 0002) SQL Editor 에 붙여넣어 실행
 2. **로그인 계정 만들기** — Supabase → Authentication → Users → Add user (사장님 이메일·비밀번호)
 3. **화면 올리기** — `web/.env.example` 을 `.env.local` 로 복사해 Supabase 주소·키를 넣고,
    Vercel/Netlify 같은 곳에 `web` 폴더를 올리면 인터넷 주소가 생깁니다

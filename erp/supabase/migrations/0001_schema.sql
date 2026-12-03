@@ -346,9 +346,9 @@ begin
     select coalesce(max(substring(trade_no from length(v_prefix) + 1)::int), 0) + 1
       into v_seq from trades where trade_no like v_prefix || '%';
     v_no := v_prefix || lpad(v_seq::text, 3, '0');
-    insert into trades (trade_no, kind, trade_date, partner_id, memo, created_by)
-    values (v_no, v_kind, v_date, (p->>'partner_id')::bigint, p->>'memo',
-            nullif(current_setting('request.jwt.claim.sub', true), '')::uuid)
+    -- created_by(작성자)는 기본값으로 자동 기록 (0002_shortcuts.sql 참고)
+    insert into trades (trade_no, kind, trade_date, partner_id, memo)
+    values (v_no, v_kind, v_date, (p->>'partner_id')::bigint, p->>'memo')
     returning id into v_id;
   else
     update trades set kind = v_kind, trade_date = v_date,
