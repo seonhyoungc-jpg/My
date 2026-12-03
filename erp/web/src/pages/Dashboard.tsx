@@ -11,9 +11,9 @@ const DAYS = ['일', '월', '화', '수', '목', '금', '토']
 
 function greeting() {
   const h = new Date().getHours()
-  if (h < 11) return '좋은 아침이에요, 사장님 ☀️'
-  if (h < 17) return '오늘도 힘내세요, 사장님 💪'
-  return '오늘도 고생 많으셨어요, 사장님 🌙'
+  if (h < 11) return '좋은 아침이에요, Subin ❤️'
+  if (h < 17) return '오늘도 힘내세요, Subin ❤️'
+  return '오늘도 고생 많으셨어요, Subin ❤️'
 }
 
 /** 숫자가 크면 "1,234만"처럼 줄여서 (카드에 잘 들어가게) */
