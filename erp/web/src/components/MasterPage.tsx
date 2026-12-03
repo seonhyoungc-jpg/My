@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { friendlyError, q, supabase, useLoad } from '../lib/db'
 import { downloadCsv, fmtWon } from '../lib/format'
 import { ImportModal } from './ImportModal'
@@ -38,6 +39,7 @@ export function MasterPage({ title, table, fields, searchKeys, help, codePrefix 
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
+  const [sp, setSp] = useSearchParams()
 
   const rows = useMemo(() => {
     const s = search.trim().toLowerCase()
@@ -63,6 +65,11 @@ export function MasterPage({ title, table, fields, searchKeys, help, codePrefix 
     setFormError(null)
     setEditing(blank)
   }
+
+  // 홈의 "상품 추가"·"거래처 추가" 버튼 → 바로 등록 창 열기
+  useEffect(() => {
+    if (data && sp.get('new') === '1') { openNew(); setSp({}, { replace: true }) }
+  }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function save() {
     if (!editing) return

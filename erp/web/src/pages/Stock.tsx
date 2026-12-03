@@ -175,7 +175,7 @@ export function TracePage() {
         <div className="toolbar">
           <select value={species} onChange={(e) => setSpecies(e.target.value)} aria-label="축종"><option value="">전체 축종</option>{['양', '소', '돼지', '닭', '기타'].map((s) => <option key={s}>{s}</option>)}</select>
           <button className="ghost" onClick={() => downloadCsv(`이력신고내역_${from}_${to}.csv`,
-            ['거래일자', '구분', '전표번호', '거래처', '거래처 사업자번호', '축종', '원산지', '상품코드', '상품명', '이력번호', '박스', '수량', '단위'],
+            ['거래일자', '구분', '거래번호', '거래처', '거래처 사업자번호', '축종', '원산지', '상품코드', '상품명', '이력번호', '박스', '수량', '단위'],
             rRows.map((r) => [r.trade_date, r.kind, r.trade_no, r.partner_name, r.partner_biz_no, r.species, r.origin, r.product_code, r.product_name, r.trace_no, r.box_qty, r.qty, r.unit]))}>엑셀 받기</button>
           <span className="muted">{rRows.length}줄</span>
         </div>

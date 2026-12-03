@@ -32,7 +32,7 @@ export function TradeListPage() {
   const sum = (k: '매출' | '매입') => rows.reduce((a, r) => a + (r.kind === k ? r.total_amount : r.kind === `${k}반품` ? -r.total_amount : 0), 0)
 
   return (
-    <Page title="전표 목록" actions={<Link className="btn primary" to="/trades/new">+ 전표 입력</Link>}>
+    <Page title="거래 내역" actions={<Link className="btn primary" to="/trades/new">+ 매출·매입 입력</Link>}>
       <div className="toolbar">
         <DateRange from={from} to={to} onChange={(f, t) => { setFrom(f); setTo(t) }} />
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="종류">
@@ -41,9 +41,9 @@ export function TradeListPage() {
         <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="채널">
           <option value="">전체 채널</option><option>도매</option><option>스마트스토어</option><option>공구</option><option>기타</option>
         </select>
-        <input type="search" placeholder="거래처·상품·전표번호" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <button className="ghost" onClick={() => downloadCsv(`전표_${from}_${to}.csv`,
-          ['일자', '전표번호', '종류', '채널', '공구', '거래처', '품목', '박스', '수량', '공급가액', '부가세', '합계', '메모'],
+        <input type="search" placeholder="거래처·상품·거래번호" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <button className="ghost" onClick={() => downloadCsv(`거래_${from}_${to}.csv`,
+          ['일자', '거래번호', '종류', '채널', '공구', '거래처', '품목', '박스', '수량', '공급가액', '부가세', '합계', '메모'],
           rows.map((r) => [r.trade_date, r.trade_no, r.kind, r.channel, r.group_buy_name, r.partner_name, r.product_names, r.total_box, r.total_qty, r.supply_amount, r.vat, r.total_amount, r.memo]))}>엑셀 받기</button>
       </div>
       <div className="summary-line">
@@ -54,7 +54,7 @@ export function TradeListPage() {
       <Status loading={loading} error={error} />
       <div className="table-wrap">
         <table>
-          <thead><tr><th>일자</th><th>전표번호</th><th>종류</th><th>채널</th><th>거래처</th><th>품목</th><th className="num">수량</th><th className="num">합계금액</th><th /></tr></thead>
+          <thead><tr><th>일자</th><th>거래번호</th><th>종류</th><th>채널</th><th>거래처</th><th>품목</th><th className="num">수량</th><th className="num">합계금액</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="click" onClick={() => nav(`/trades/${r.id}`)}>
@@ -65,7 +65,7 @@ export function TradeListPage() {
                 <td><Link className="btn ghost small" to={`/print/trade/${r.id}`} onClick={(e) => e.stopPropagation()}>명세서</Link></td>
               </tr>
             ))}
-            {!loading && rows.length === 0 && <tr><td colSpan={9} className="empty">이 기간에 전표가 없습니다.</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={9} className="empty">이 기간에 거래가 없습니다.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -87,7 +87,7 @@ export function TradePrintPage() {
       loadCompany(),
       q<Partner>(supabase.from('partners').select('*').eq('id', t.partner_id).single()),
       q<PrintLine[]>(supabase.from('v_trade_lines').select('*').eq('trade_id', t.id).order('line_no')),
-      q<{ delta: number; balance: number }>(supabase.from('v_ledger').select('delta,balance').eq('source', '전표').eq('source_id', t.id).single()),
+      q<{ delta: number; balance: number }>(supabase.from('v_ledger').select('delta,balance').eq('source', '거래').eq('source_id', t.id).single()),
     ])
     return { t, company, partner, lines, ledger }
   }, [id])

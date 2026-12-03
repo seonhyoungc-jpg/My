@@ -7,7 +7,8 @@
 
 | 메뉴 | 하는 일 | 예전 프로그램의 어느 메뉴 |
 |---|---|---|
-| 🏠 홈 | 오늘·이번 달 매출, 받을 돈/줄 돈, 재고 금액 한눈에 | — |
+| 🏠 홈 | 위쪽 남색 메뉴 + 인사 배너, 거래처·상품 수, 오늘 매출, 미수금·미지급 카드, 빠른 버튼(매출·매입 입력, 거래처·상품 추가), 최근 거래, 이번 달 요약, 할 일 | — |
+| ✏️ 수정 요청 | 오른쪽 아래 주황 버튼. 바꾸고 싶은 점을 그 화면에서 바로 적어 두고 **모두 복사** → Claude에게 붙여넣기 | — (새 기능) |
 | ✏️ 전표 입력 | 매입·매출·반품 입력. 단가 자동 입력, 부가세 자동 계산, 재고 초과 경고 | 매입매출 > 상품 매입/매출/반품 자료 등록 |
 | 📋 전표 목록 | 기간·종류·거래처로 찾기, 수정·삭제, 엑셀 받기 | 매입/매출 일보 |
 | 🖨 거래명세서 | A4 한 장에 2부, 전잔액·금회·잔액 표시, 금액 한글 표기 | 거래명세서 출력(A4) |
@@ -41,6 +42,7 @@ erp/
 ├── supabase/migrations/0003_channels.sql  판매 채널·공구·스마트스토어 연결
 ├── supabase/migrations/0004_hardening.sql 보안 다듬기
 ├── supabase/migrations/0005_staff.sql     사용자 명단 (명단에 있는 사람만 장부 열람)
+├── supabase/migrations/0006_change_requests.sql 수정 요청 메모
 ├── supabase/seed.sql                     테스트용 샘플 데이터
 ├── dev/local.sh                          이 컴퓨터에서 테스트용 DB 띄우기 (도커 필요)
 └── web/                                  화면 (React)
@@ -48,7 +50,7 @@ erp/
 
 ## 실제로 쓰기까지
 
-1. ✅ **Supabase 데이터베이스** — 완료 (migrations 0001~0005 적용, 접속 정보는 `web/.env.production`)
+1. ✅ **Supabase 데이터베이스** — 완료 (migrations 0001~0006 적용, 접속 정보는 `web/.env.production`)
 2. **로그인 계정 만들기** — Supabase 대시보드 → Authentication → Users → Add user → Create new user
    (이메일·비밀번호 입력, "Auto Confirm User" 체크)
 3. **사용자 명단(staff)에 등록** — 명단에 있는 사람만 장부를 봅니다. SQL Editor에서:

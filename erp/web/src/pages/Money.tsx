@@ -37,7 +37,7 @@ export function PaymentsPage() {
   const total = (k: string) => rows.filter((r) => r.kind === k).reduce((a, r) => a + Number(r.amount), 0)
 
   return (
-    <Page title="수금 · 지급">
+    <Page title="입금 · 출금">
       <p className="help">거래처에서 돈을 받으면 <b>수금</b>, 매입처에 돈을 보내면 <b>지급</b>. 여기 적어야 미수금·미지급이 줄어듭니다.</p>
       <Card title="새로 적기">
         <div className="kind-tabs">
@@ -127,7 +127,7 @@ export function BalancesPage() {
                   <td>{r.name} {over && <span className="badge bad">한도 초과</span>}</td><td>{r.kind}</td><td>{r.phone}</td>
                   <td className="num">{r.balance > 0 ? fmtWon(r.balance) : ''}</td>
                   <td className="num">{r.balance < 0 ? fmtWon(-r.balance) : ''}</td>
-                  <td>{r.last_date}</td><td><span className="btn ghost small">원장 →</span></td>
+                  <td>{r.last_date}</td><td><span className="btn ghost small">장부 →</span></td>
                 </tr>
               )
             })}
@@ -139,7 +139,7 @@ export function BalancesPage() {
   )
 }
 
-// ---------------------------------------------------------------- 거래처 원장
+// ---------------------------------------------------------------- 거래처별 장부
 interface LedgerRow { partner_id: number; entry_date: string; source: string; source_id: number; kind: string; ref_no: string; amount: number; delta: number; balance: number; memo: string | null }
 
 export function LedgerPage() {
@@ -166,7 +166,7 @@ export function LedgerPage() {
   }, [data, from, partner])
 
   return (
-    <Page title="거래처 원장" actions={pid ? <button className="ghost" onClick={() => window.print()}>인쇄</button> : null}>
+    <Page title="거래처별 장부" actions={pid ? <button className="ghost" onClick={() => window.print()}>인쇄</button> : null}>
       <div className="toolbar">
         <select value={pid ?? ''} onChange={(e) => nav(`/ledger/${e.target.value}`)} aria-label="거래처">
           <option value="">— 거래처 고르기 —</option>
@@ -182,8 +182,8 @@ export function LedgerPage() {
             <tbody>
               <tr className="carry"><td>{from}</td><td colSpan={4}>전기 이월</td><td className="num">{fmtWon(carry)}</td><td /></tr>
               {rows.map((r) => (
-                <tr key={`${r.source}${r.source_id}`} className={r.source === '전표' ? 'click' : ''}
-                    onClick={() => r.source === '전표' && nav(`/trades/${r.source_id}`)}>
+                <tr key={`${r.source}${r.source_id}`} className={r.source === '거래' ? 'click' : ''}
+                    onClick={() => r.source === '거래' && nav(`/trades/${r.source_id}`)}>
                   <td>{r.entry_date}</td><td><KindBadge kind={r.kind} /></td><td className="mono">{r.ref_no}</td>
                   <td className="num">{r.delta > 0 ? fmtWon(r.delta) : ''}</td>
                   <td className="num">{r.delta < 0 ? fmtWon(-r.delta) : ''}</td>

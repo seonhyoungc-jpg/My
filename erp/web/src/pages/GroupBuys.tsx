@@ -65,7 +65,7 @@ export function GroupBuysPage() {
         <Stat label="마감 후 정산 안 한 공구" value={`${unsettled.length}개`} sub={unsettled.length ? `수수료 ${fmtWon(unsettled.reduce((a, r) => a + Number(r.commission), 0))}원` : undefined} />
       </div>
       <div className="toolbar">
-        <button className="ghost" onClick={() => downloadCsv('공구.csv', ['공구', '진행자', '시작', '끝', '상태', '전표수', '수량', '매출', '원가', '이익', '수수료율', '수수료', '순이익'],
+        <button className="ghost" onClick={() => downloadCsv('공구.csv', ['공구', '진행자', '시작', '끝', '상태', '거래 수', '수량', '매출', '원가', '이익', '수수료율', '수수료', '순이익'],
           rows.map((r) => [r.name, r.leader_name, r.start_date, r.end_date, r.status, r.trade_count, r.qty, r.sales, r.cost, r.profit, r.commission_rate, r.commission, r.net_profit]))}>엑셀 받기</button>
       </div>
       <Status loading={loading} error={error} />
@@ -138,7 +138,7 @@ function GroupBuyDetail({ g, onClose, onEdit }: { g: GB; onClose: () => void; on
   return (
     <Modal title={g.name} onClose={onClose}>
       <div className="stats">
-        <Stat label="매출" value={`${fmtWon(g.sales)}원`} sub={`${fmtNum(g.qty)}kg · 전표 ${g.trade_count}건`} />
+        <Stat label="매출" value={`${fmtWon(g.sales)}원`} sub={`${fmtNum(g.qty)}kg · 거래 ${g.trade_count}건`} />
         <Stat label={`수수료 (${fmtNum(g.commission_rate)}%)`} value={`${fmtWon(g.commission)}원`} sub={g.leader_name ?? '진행자 없음'} />
         <Stat label="순이익" value={`${fmtWon(g.net_profit)}원`} tone={g.net_profit >= 0 ? 'good' : 'bad'} sub={`이익 ${fmtWon(g.profit)} − 수수료`} />
       </div>
@@ -153,7 +153,7 @@ function GroupBuyDetail({ g, onClose, onEdit }: { g: GB; onClose: () => void; on
           </tbody>
         </table>
       </div>
-      <h2 className="sub">전표</h2>
+      <h2 className="sub">거래</h2>
       <div className="table-wrap">
         <table>
           <tbody>
