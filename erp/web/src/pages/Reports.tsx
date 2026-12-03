@@ -94,8 +94,8 @@ export function InvoicesPage() {
 }
 
 // ---------------------------------------------------------------- 경영통계
-interface P { trade_date: string; partner_id: number; partner_name: string; product_id: number; product_name: string; species: string; qty: number; sales: number; cost: number; profit: number }
-type GroupKey = '월별' | '상품별' | '거래처별' | '축종별'
+interface P { trade_date: string; partner_id: number; partner_name: string; product_id: number; product_name: string; species: string; qty: number; sales: number; cost: number; profit: number; channel: string }
+type GroupKey = '월별' | '채널별' | '상품별' | '거래처별' | '축종별'
 
 export function StatsPage() {
   const [from, setFrom] = useState(`${new Date().getFullYear()}-01-01`)
@@ -108,7 +108,7 @@ export function StatsPage() {
   const rate = (p: number, s: number) => (s ? `${((p / s) * 100).toFixed(1)}%` : '-')
 
   const grouped = useMemo(() => {
-    const key = (r: P) => group === '월별' ? r.trade_date.slice(0, 7) : group === '상품별' ? r.product_name : group === '거래처별' ? r.partner_name : r.species
+    const key = (r: P) => group === '월별' ? r.trade_date.slice(0, 7) : group === '상품별' ? r.product_name : group === '거래처별' ? r.partner_name : group === '채널별' ? r.channel : r.species
     const m = new Map<string, { name: string; qty: number; sales: number; cost: number; profit: number }>()
     for (const r of rows) {
       const k = key(r)
@@ -132,7 +132,7 @@ export function StatsPage() {
       </div>
       <Status loading={loading} error={error} />
       <Card actions={<>
-        <div className="kind-tabs">{(['월별', '상품별', '거래처별', '축종별'] as const).map((g) => <button key={g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>{g}</button>)}</div>
+        <div className="kind-tabs">{(['월별', '채널별', '상품별', '거래처별', '축종별'] as const).map((g) => <button key={g} className={group === g ? 'on' : ''} onClick={() => setGroup(g)}>{g}</button>)}</div>
         <button className="ghost" onClick={() => downloadCsv(`경영통계_${group}_${from}_${to}.csv`, [group, '수량', '매출', '원가', '이익', '이익률'], grouped.map((g) => [g.name, g.qty, g.sales, g.cost, g.profit, rate(g.profit, g.sales)]))}>엑셀 받기</button>
       </>}>
         <div className="table-wrap">

@@ -14,8 +14,11 @@ interface Line {
   qty: string
   unit_price: string
   memo: string
+  ext_ref?: string | null // 스마트스토어 상품주문번호 (가져온 전표)
 }
 const blankLine = (): Line => ({ productText: '', product_id: null, trace_no: '', box_qty: '', qty: '', unit_price: '', memo: '' })
+const CHANNELS = ['도매', '스마트스토어', '공구', '기타'] as const
+type Channel = typeof CHANNELS[number]
 const KINDS: TradeKind[] = ['매출', '매입', '매출반품', '매입반품']
 
 interface StockTrace { product_id: number; trace_no: string; qty: number }
@@ -27,18 +30,21 @@ export function TradeFormPage() {
   const editId = id ? Number(id) : null
 
   const master = useLoad(async () => {
-    const [products, partners, traces] = await Promise.all([
+    const [products, partners, traces, groupBuys] = await Promise.all([
       loadProducts(true),
       loadPartners(true),
       q<StockTrace[]>(supabase.from('v_stock_by_trace').select('product_id,trace_no,qty').gt('qty', 0)),
+      q<{ id: number; name: string; status: string }[]>(supabase.from('group_buys').select('id,name,status').order('id', { ascending: false })),
     ])
-    return { products, partners, traces }
+    return { products, partners, traces, groupBuys }
   })
 
   const [kind, setKind] = useState<TradeKind>((sp.get('kind') as TradeKind) || '매출')
   const [date, setDate] = useState(today())
   const [partnerId, setPartnerId] = useState<number | ''>('')
   const [memo, setMemo] = useState('')
+  const [channel, setChannel] = useState<Channel>((sp.get('channel') as Channel) || '도매')
+  const [groupBuyId, setGroupBuyId] = useState<number | ''>(sp.get('gb') ? Number(sp.get('gb')) : '')
   const [lines, setLines] = useState<Line[]>([blankLine()])
   const [tradeNo, setTradeNo] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -49,17 +55,17 @@ export function TradeFormPage() {
     if (!editId || !master.data) return
     ;(async () => {
       try {
-        const t = await q<{ trade_no: string; kind: TradeKind; trade_date: string; partner_id: number; memo: string | null }>(
+        const t = await q<{ trade_no: string; kind: TradeKind; trade_date: string; partner_id: number; memo: string | null; channel: Channel; group_buy_id: number | null }>(
           supabase.from('trades').select('*').eq('id', editId).single())
-        const items = await q<{ product_id: number; trace_no: string | null; box_qty: number; qty: number; unit_price: number; memo: string | null }[]>(
+        const items = await q<{ product_id: number; trace_no: string | null; box_qty: number; qty: number; unit_price: number; memo: string | null; ext_ref: string | null }[]>(
           supabase.from('trade_items').select('*').eq('trade_id', editId).order('line_no'))
-        setTradeNo(t.trade_no); setKind(t.kind); setDate(t.trade_date); setPartnerId(t.partner_id); setMemo(t.memo ?? '')
+        setTradeNo(t.trade_no); setKind(t.kind); setDate(t.trade_date); setPartnerId(t.partner_id); setMemo(t.memo ?? ''); setChannel(t.channel); setGroupBuyId(t.group_buy_id ?? '')
         setLines(items.map((it) => {
           const p = master.data!.products.find((x) => x.id === it.product_id)
           return {
             productText: p ? `${p.code} ${p.name}` : String(it.product_id), product_id: it.product_id,
             trace_no: it.trace_no ?? '', box_qty: it.box_qty ? String(it.box_qty) : '', qty: String(it.qty),
-            unit_price: String(it.unit_price), memo: it.memo ?? '',
+            unit_price: String(it.unit_price), memo: it.memo ?? '', ext_ref: it.ext_ref,
           }
         }))
       } catch (e) { setErr(friendlyError(e)) }
@@ -97,6 +103,7 @@ export function TradeFormPage() {
   async function save(thenPrint: boolean) {
     setErr(null)
     if (!partnerId) return setErr('거래처를 고르세요.')
+    if (!isBuy && channel === '공구' && !groupBuyId) return setErr('어느 공구인지 고르세요. (없으면 [판매 채널 → 공구]에서 먼저 만드세요)')
     const filled = lines.filter((l) => l.productText.trim() || l.qty)
     if (filled.length === 0) return setErr('품목을 한 줄 이상 입력하세요.')
     for (const [i, l] of filled.entries()) {
@@ -118,9 +125,10 @@ export function TradeFormPage() {
       const newId = await q<number>(supabase.rpc('save_trade', {
         p: {
           id: editId, kind, trade_date: date, partner_id: partnerId, memo: memo || null,
+          channel: isBuy ? '도매' : channel, group_buy_id: groupBuyId || null,
           items: filled.map((l) => ({
             product_id: l.product_id, trace_no: l.trace_no, box_qty: l.box_qty || 0, qty: l.qty,
-            unit_price: l.unit_price || 0, memo: l.memo,
+            unit_price: l.unit_price || 0, memo: l.memo, ext_ref: l.ext_ref ?? null,
           })),
         },
       }))
@@ -169,6 +177,22 @@ export function TradeFormPage() {
               {partners.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}
             </select>
           </Field>
+          {!isBuy && (
+            <Field label="판매 채널">
+              <select value={channel} onChange={(e) => setChannel(e.target.value as Channel)}>
+                {CHANNELS.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </Field>
+          )}
+          {!isBuy && channel === '공구' && (
+            <Field label="공구">
+              <select value={groupBuyId} onChange={(e) => setGroupBuyId(e.target.value ? Number(e.target.value) : '')}>
+                <option value="">— 고르세요 —</option>
+                {(master.data?.groupBuys ?? []).filter((g) => g.status !== '정산완료' || g.id === groupBuyId)
+                  .map((g) => <option key={g.id} value={g.id}>{g.name} ({g.status})</option>)}
+              </select>
+            </Field>
+          )}
           <Field label="메모" wide><input value={memo} onChange={(e) => setMemo(e.target.value)} /></Field>
         </div>
         {selectedPartner && partners.length > 0 && (

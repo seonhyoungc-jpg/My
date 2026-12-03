@@ -150,6 +150,10 @@ tfoot td { font-weight: 600; background: #fafbfc; }
 .badge.warn { background: var(--warn-soft); color: #7a5b00; }
 .alert { padding: 10px 12px; border-radius: 6px; margin: 10px 0; line-height: 1.5; }
 .alert.bad { background: var(--bad-soft); color: var(--bad); }
+.alert.good { background: var(--sale-soft); color: var(--sale); }
+tr.warn-row td { background: #fffbea; }
+td.wrap { white-space: normal; min-width: 220px; }
+h2.sub { margin: 14px 0 8px; font-size: .95rem; }
 .alert.warn { background: var(--warn-soft); color: #6b5200; }
 
 /* ---------- 모달 ---------- */

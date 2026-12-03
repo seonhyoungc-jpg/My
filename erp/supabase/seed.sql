@@ -44,3 +44,11 @@ insert into payments (pay_date, kind, partner_id, amount, method, memo) values
 
 insert into stock_adjustments (adj_date, product_id, trace_no, qty, reason) values
  ('2026-11-28', 2, 'AU-2611-0002', -0.8, '해동 감량');
+
+-- 판매 채널 샘플 (0003_channels.sql 이후)
+insert into partners (code, name, kind, phone) values ('C004', '양고기러버 (공구 진행자)', '공통', '010-5555-5555');
+insert into group_buys (name, leader_partner_id, start_date, end_date, commission_rate, status)
+  select '12월 양갈비 공구', id, '2026-12-01', '2026-12-07', 10, '진행' from partners where code = 'C004';
+select save_trade(jsonb_build_object('kind','매출','trade_date','2026-12-02','channel','공구',
+  'group_buy_id', (select id from group_buys limit 1), 'partner_id', (select id from partners where code='C003'),
+  'items', '[{"product_id":1,"trace_no":"AU-2611-0001","qty":15,"unit_price":34000}]'::jsonb));

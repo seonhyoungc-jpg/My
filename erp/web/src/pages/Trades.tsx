@@ -7,6 +7,7 @@ import { downloadCsv, fmtNum, fmtWon, monthStart, today, wonToKorean } from '../
 interface TradeRow {
   id: number; trade_no: string; kind: string; trade_date: string; partner_name: string; product_names: string | null
   total_qty: number; total_box: number; supply_amount: number; vat: number; total_amount: number; memo: string | null
+  channel: string; group_buy_name: string | null
 }
 
 export function TradeListPage() {
@@ -14,13 +15,15 @@ export function TradeListPage() {
   const [from, setFrom] = useState(monthStart())
   const [to, setTo] = useState(today())
   const [kind, setKind] = useState('')
+  const [channel, setChannel] = useState('')
   const [search, setSearch] = useState('')
   const { data, error, loading } = useLoad(() => {
     let s = supabase.from('v_trades').select('*').gte('trade_date', from).lte('trade_date', to)
       .order('trade_date', { ascending: false }).order('trade_no', { ascending: false })
     if (kind) s = s.eq('kind', kind)
+    if (channel) s = s.eq('channel', channel)
     return q<TradeRow[]>(s)
-  }, [from, to, kind])
+  }, [from, to, kind, channel])
 
   const rows = useMemo(() => {
     const s = search.trim()
@@ -35,10 +38,13 @@ export function TradeListPage() {
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="종류">
           <option value="">전체</option><option>매출</option><option>매입</option><option>매출반품</option><option>매입반품</option>
         </select>
+        <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="채널">
+          <option value="">전체 채널</option><option>도매</option><option>스마트스토어</option><option>공구</option><option>기타</option>
+        </select>
         <input type="search" placeholder="거래처·상품·전표번호" value={search} onChange={(e) => setSearch(e.target.value)} />
         <button className="ghost" onClick={() => downloadCsv(`전표_${from}_${to}.csv`,
-          ['일자', '전표번호', '종류', '거래처', '품목', '박스', '수량', '공급가액', '부가세', '합계', '메모'],
-          rows.map((r) => [r.trade_date, r.trade_no, r.kind, r.partner_name, r.product_names, r.total_box, r.total_qty, r.supply_amount, r.vat, r.total_amount, r.memo]))}>엑셀 받기</button>
+          ['일자', '전표번호', '종류', '채널', '공구', '거래처', '품목', '박스', '수량', '공급가액', '부가세', '합계', '메모'],
+          rows.map((r) => [r.trade_date, r.trade_no, r.kind, r.channel, r.group_buy_name, r.partner_name, r.product_names, r.total_box, r.total_qty, r.supply_amount, r.vat, r.total_amount, r.memo]))}>엑셀 받기</button>
       </div>
       <div className="summary-line">
         <span>매출(반품 뺌) <strong>{fmtWon(sum('매출'))}</strong></span>
@@ -48,17 +54,18 @@ export function TradeListPage() {
       <Status loading={loading} error={error} />
       <div className="table-wrap">
         <table>
-          <thead><tr><th>일자</th><th>전표번호</th><th>종류</th><th>거래처</th><th>품목</th><th className="num">수량</th><th className="num">합계금액</th><th /></tr></thead>
+          <thead><tr><th>일자</th><th>전표번호</th><th>종류</th><th>채널</th><th>거래처</th><th>품목</th><th className="num">수량</th><th className="num">합계금액</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="click" onClick={() => nav(`/trades/${r.id}`)}>
                 <td>{r.trade_date}</td><td className="mono">{r.trade_no}</td><td><KindBadge kind={r.kind} /></td>
+                <td>{r.channel === '도매' ? <span className="muted">도매</span> : <span className="badge">{r.group_buy_name ?? r.channel}</span>}</td>
                 <td>{r.partner_name}</td><td className="ellipsis">{r.product_names}</td>
                 <td className="num">{fmtNum(r.total_qty)}</td><td className="num">{fmtWon(r.total_amount)}</td>
                 <td><Link className="btn ghost small" to={`/print/trade/${r.id}`} onClick={(e) => e.stopPropagation()}>명세서</Link></td>
               </tr>
             ))}
-            {!loading && rows.length === 0 && <tr><td colSpan={8} className="empty">이 기간에 전표가 없습니다.</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan={9} className="empty">이 기간에 전표가 없습니다.</td></tr>}
           </tbody>
         </table>
       </div>

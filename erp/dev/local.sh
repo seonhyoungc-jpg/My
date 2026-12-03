@@ -39,6 +39,8 @@ for f in supabase/migrations/*.sql; do
   echo "migrate: $f"; psql < "$f"
 done
 psql -c "grant all on all tables in schema public to authenticated; grant all on all sequences in schema public to authenticated;"
+# 테스트용 로그인(아래 JWT의 sub)을 직원 명단에 등록
+psql -c "insert into staff (user_id, name, role) values ('00000000-0000-0000-0000-000000000001', '테스트 사장', '사장') on conflict do nothing;"
 
 if [[ "${SEED:-1}" == "1" ]]; then
   echo "seed: supabase/seed.sql"; psql < supabase/seed.sql
