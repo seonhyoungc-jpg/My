@@ -8,6 +8,7 @@
 - `1_outline.md`
 - `2_seo_plan.md`
 - `guides/style_guide.md`
+- `guides/voice.md` (사장님 말투 — 채워져 있으면 맞춘다)
 - `templates/blog_post_template.md`
 
 ## 해야 할 일
