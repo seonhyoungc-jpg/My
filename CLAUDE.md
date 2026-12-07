@@ -165,3 +165,9 @@ output/
 - `workflow/content_calendar.md` — 주 3일 발행 캘린더
 - `guides/scheduling_guide.md` — 스케줄·콘텐츠 보드·예약발행 운영
 - `templates/content_board.csv` — Google Sheets 콘텐츠 보드 양식
+
+## 🎬 숏폼 콘텐츠팀 (별도 팀)
+
+- `content-team/` — 릴스·쇼츠·클립용 7인 팀 (관리·조사·첫 문장·대본·디자인·발행·분석)
+- 흐름: 조사 → 첫 문장 → 대본 → 디자인 → **사장님 승인** → 발행 → 분석 → (배운 것을 들고) 조사
+- `content-team/` 폴더에서 Claude Code를 열면 그 팀의 규칙과 직원(`.claude/agents/`)이 적용됨
