@@ -48,7 +48,7 @@ export function RequestButton() {
   async function copyAll() {
     const body = waiting.slice().reverse()
       .map((r, i) => `${i + 1}. [${r.page_title || r.page || ''}] ${r.content}`).join('\n')
-    const all = `유통관리 프로그램 수정 요청 (${waiting.length}건)\n${body}`
+    const all = `born&co 유통관리 수정 요청 (${waiting.length}건)\n${body}`
     try { await navigator.clipboard.writeText(all); setMsg('복사했어요! Claude 채팅창에 붙여넣기(⌘V) 하세요 📋') }
     catch { prompt('아래 글을 복사해서 Claude에게 보내세요', all) }
   }
