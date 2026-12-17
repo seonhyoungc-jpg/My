@@ -58,7 +58,7 @@ function Shell({ email }: { email: string | null }) {
     <div className="shell">
       <header className="topbar">
         <button className="menu-btn" onClick={() => setOpen(!open)} aria-label="메뉴">☰</button>
-        <Link to="/" className="logo">🐑 고메365 <span>유통관리</span></Link>
+        <Link to="/" className="logo">🐑 born&amp;co <span>유통관리</span></Link>
         <nav className="topnav">
           {MAIN.map(([to, label]) => <Link key={to} to={to} className={on(to) ? 'on' : ''}>{label}</Link>)}
           <div className="more-wrap">
@@ -124,7 +124,7 @@ function Login() {
   return (
     <div className="login">
       <form className="card" onSubmit={submit}>
-        <h1>🐑 고메365 유통관리</h1>
+        <h1>🐑 born&amp;co 유통관리</h1>
         <label className="field"><span>이메일</span><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
         <label className="field"><span>비밀번호</span><input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
         {err && <div className="alert bad">{err}</div>}

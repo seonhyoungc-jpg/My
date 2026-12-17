@@ -2,7 +2,7 @@ import { ReactNode, useEffect } from 'react'
 
 export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} · 유통관리`
+    document.title = `${title} · born&co`
   }, [title])
   return (
     <div className="page">
